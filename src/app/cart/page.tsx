@@ -3,10 +3,10 @@
 import Link from 'next/link';
 import Image from 'next/image';
 import { Minus, Plus, Trash2, ShoppingBag, ArrowRight } from 'lucide-react';
-import { useCartStore } from '@/store/cart';
+import { useCart } from '@/context/CartContext';
 
 export default function CartPage() {
-  const { items, removeItem, updateQuantity, total } = useCartStore();
+  const { items, removeItem, updateQuantity, total } = useCart();
 
   if (items.length === 0) {
     return (

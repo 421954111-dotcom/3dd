@@ -3,6 +3,7 @@
 import { useState, useRef } from 'react';
 import Link from 'next/link';
 import { Upload, FileText, Droplet, Ruler, Clock, CheckCircle, X } from 'lucide-react';
+import { useCart } from '@/context/CartContext';
 
 const MATERIALS = [
   { id: 'pla', name: 'PLA Plastic', price: 0.05, description: 'Biodegradable, easy to print, great for prototypes' },
@@ -19,6 +20,7 @@ export default function CustomPage() {
   const [quantity, setQuantity] = useState(1);
   const [estimatedPrice, setEstimatedPrice] = useState<number | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const { addItem } = useCart();
 
   const handleFileSelect = (selectedFile: File) => {
     const validExtensions = ['.stl', '.obj', '.3mf', '.step', '.stp'];
@@ -241,9 +243,6 @@ export default function CustomPage() {
 
             <button
               onClick={() => {
-                // Add custom item to cart
-                const { useCartStore } = require('@/store/cart');
-                const addItem = useCartStore.getState().addItem;
                 addItem({
                   id: `custom-${Date.now()}`,
                   name: `Custom Print (${file?.name})`,

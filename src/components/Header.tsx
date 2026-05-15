@@ -1,9 +1,9 @@
 import Link from 'next/link';
 import { ShoppingCart, User, Menu } from 'lucide-react';
-import { useCartStore } from '@/store/cart';
+import { useCart } from '@/context/CartContext';
 
 export default function Header() {
-  const { items } = useCartStore();
+  const { items } = useCart();
   const cartCount = items.reduce((sum, item) => sum + item.quantity, 0);
 
   return (

@@ -3,14 +3,15 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { useCartStore } from '@/store/cart';
+import { useCart } from '@/context/CartContext';
 import { ChevronLeft, CreditCard, Lock, CheckCircle } from 'lucide-react';
 
-type Step = 'info' | 'shipping' | 'payment' | 'confirmation';
+type Step = 'info' | 'shipping' | 'payment';
 
 export default function CheckoutPage() {
-  const { items, total, clearCart } = useCartStore();
+  const { items, total, clearCart } = useCart();
   const [currentStep, setCurrentStep] = useState<Step>('info');
+  const [isConfirmed, setIsConfirmed] = useState(false);
   const [orderNumber, setOrderNumber] = useState('');
 
   // Form states
@@ -48,10 +49,10 @@ export default function CheckoutPage() {
     const orderNum = `PC-${Date.now().toString(36).toUpperCase()}`;
     setOrderNumber(orderNum);
     clearCart();
-    setCurrentStep('confirmation');
+    setIsConfirmed(true);
   };
 
-  if (items.length === 0 && currentStep !== 'confirmation') {
+  if (items.length === 0 && !isConfirmed) {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
         <div className="text-center">
@@ -70,16 +71,15 @@ export default function CheckoutPage() {
         {/* Progress Steps */}
         <div className="mb-8">
           <div className="flex items-center justify-center gap-4">
-            {['info', 'shipping', 'payment'].map((step, i) => (
+            {(['info', 'shipping', 'payment'] as const).map((step, i) => (
               <div key={step} className="flex items-center">
                 <div
                   className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-medium ${
                     currentStep === step
                       ? 'bg-primary-600 text-white'
-                      : currentStep === 'confirmation' || 
-                        (step === 'info' && currentStep !== 'info') ||
-                        (step === 'shipping' && currentStep === 'payment') ||
-                        (step === 'payment' && currentStep === 'confirmation')
+                      : (isConfirmed) || 
+                        (step === 'info' && currentStep !== 'info' && !isConfirmed) ||
+                        (step === 'shipping' && currentStep === 'payment')
                       ? 'bg-primary-100 text-primary-600'
                       : 'bg-gray-200 text-gray-500'
                   }`}
@@ -289,7 +289,7 @@ export default function CheckoutPage() {
         )}
 
         {/* Confirmation */}
-        {currentStep === 'confirmation' && (
+        {isConfirmed && (
           <div className="bg-white rounded-xl border border-gray-200 p-8 text-center">
             <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
               <CheckCircle className="w-8 h-8 text-green-600" />

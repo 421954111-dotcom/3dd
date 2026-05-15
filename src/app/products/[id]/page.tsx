@@ -7,14 +7,14 @@ import Image from 'next/image';
 import { Star, Truck, Shield, Clock, ChevronRight } from 'lucide-react';
 import ModelViewer from '@/components/ModelViewer';
 import { products } from '@/data/products';
-import { useCartStore } from '@/store/cart';
+import { useCart } from '@/context/CartContext';
 
 export default function ProductDetailPage() {
   const params = useParams();
   const product = products.find((p) => p.id === params.id);
   const [selectedMaterial, setSelectedMaterial] = useState(product?.materials[0] || '');
   const [quantity, setQuantity] = useState(1);
-  const addItem = useCartStore((state) => state.addItem);
+  const { addItem } = useCart();
 
   if (!product) {
     return (
